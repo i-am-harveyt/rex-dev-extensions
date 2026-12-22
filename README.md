@@ -68,6 +68,30 @@ Click a panel to focus it, then use these keys (or use your mouse wheel to scrol
 | `Esc` | Clear an active filter, or return focus to your previous terminal without closing the panel. |
 | `q` | Close the focused panel. |
 
+## Koi pond
+
+An optional extra with nothing to do with GitHub or usage: an animated koi pond on the right of your tab, drawn with letters in 24-bit color. The light follows your clock, from a golden morning to fireflies at night. Your terminal keeps focus.
+
+To use it, add a binding next to the others in `~/.config/rex/init.lua`, then run `rex config check && rex config reload`:
+
+```lua
+rex.bind("cmd+alt+k", "koi_pond")
+```
+
+Press the shortcut or run `rex do koi_pond` to open the pond, and again to close it. Click the pond to focus it, then:
+
+| Input | Action |
+| --- | --- |
+| Click or drag | Ripple the water. Nearby koi dart away. |
+| Right-click or `f` | Scatter food where you clicked (`f`: somewhere in the pond). Koi swim over and eat it. |
+| `Space` | Switch between your clock and a fast 24-hour cycle. |
+| `[` / `]` | Move the time an hour earlier or later. |
+| `h` | Hide or show the status line. |
+| `Esc` | Return focus to your previous terminal without closing the pond. |
+| `q` | Close the pond. |
+
+The number and size of koi follow the pane size. The pond redraws 12 times a second and only sends rows that changed; set `KOI_FPS` (2–30) in Rex's environment to change the rate. The status line follows the same language detection as the panels.
+
 ## Panel settings
 
 Press **`s`** in either panel. Use `↑` / `↓` to select a setting and `←` / `→` or `Space` to change it (or click a row directly). Press **`Enter` to save and apply** your changes. Press `Esc`, `q`, or `s` again to discard them.
