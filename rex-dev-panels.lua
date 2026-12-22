@@ -1,6 +1,6 @@
--- Load with dofile from Rex's init.lua. Each tab owns its pair of panels.
+-- Load with dofile from Rex's init.lua. Each tab owns its pair of panels (and its koi pond).
 local here = debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)/") or "."
-local inbox, usage = "rex-dev-github", "rex-dev-usage"
+local inbox, usage, koi = "rex-dev-github", "rex-dev-usage", "rex-dev-koi"
 
 local function panel(label)
   return { block = {
@@ -20,7 +20,7 @@ local function current_tab(id)
       for _, b in ipairs(layer.blocks or {}) do
         if b.block_id == id then found = true end
         if b.label then blocks[b.label] = b.block_id end
-        if b.creator_name == "com.superlogical.terminal" and b.label ~= inbox and b.label ~= usage then
+        if b.creator_name == "com.superlogical.terminal" and b.label ~= inbox and b.label ~= usage and b.label ~= koi then
           terminals[b.block_id] = true
         end
       end
@@ -95,6 +95,26 @@ local function toggle(ctx, only)
   return { opened = split.block_ids }
 end
 
+-- The koi pond takes the right side of the whole tab, outside the panels' pair.
+local function toggle_koi(ctx)
+  local root, blocks = current_tab(ctx.block_id)
+  if not blocks then error("Open the koi pond from a Rex tab") end
+  if blocks[koi] then
+    local _, err = rex.call("block.close", { session_id = ctx.session_id, block_id = blocks[koi] })
+    if err then error(err, 0) end
+    return
+  end
+  local split = assert(rex.session.new_split{
+    anchor_id = root, direction = "horizontal", side = "after", ratio = 0.72, focus = false,
+    layout = { block = {
+      flavor = "com.superlogical.terminal.shell", label = koi,
+      options = { command = { "node", here .. "/koi.js" } },
+    } },
+  })
+  return { opened = split.block_ids }
+end
+
 rex.action{ name = "dev_panels", title = "GitHub Repository + AI Usage", run = function(ctx) return toggle(ctx) end }
 rex.action{ name = "github_inbox", title = "GitHub: Repository Issues & PRs", run = function(ctx) return toggle(ctx, inbox) end }
 rex.action{ name = "ai_usage", title = "AI Usage: Codex, Antigravity & Claude Code", run = function(ctx) return toggle(ctx, usage) end }
+rex.action{ name = "koi_pond", title = "Koi Pond", run = toggle_koi }
